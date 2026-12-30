@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 data/
 outputs/
+data/aml_live_typologies.xlsx
+data/aml_edge_cases.xlsx
+data/aml_schema_ready_cases.xlsx
+data/aml_audit_reconciliation_batch.xlsx
