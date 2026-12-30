@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Syntax check
+        run: python -m py_compile policy_rules.py agent_loop.py aml_agent.py draft_memos.py
+
+      - name: Deterministic policy smoke test
+        run: |
+          python -c "
+          from policy_rules import AMLCase, evaluate_policy_hold
+          c = AMLCase(case_id='AML-9001', customer_name='Test Corp', alert_reason='PEP_MATCH', exposure_usd=50000.0, missing_docs=['EDD_MEMO'])
+          h = evaluate_policy_hold(c)
+          assert h.hold_gate_required is True
+          assert h.risk_tier == 'HIGH'
+          assert h.disposition == 'ESCALATE_SAR_DRAFT'
+          print('Policy smoke test passed')
+          "
